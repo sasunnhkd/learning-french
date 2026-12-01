@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Check, ArrowRight, RotateCcw, Sparkles, ArrowLeft } from "lucide-react";
 import { CHAPTERS } from "./chapters.js";
+import Journey, { JourneyEntry, validJourneyRoute } from "./Journey.jsx";
+import { emptyJourney, JOURNEY_STORAGE, readJourney } from "./journeyProgress.js";
 
 /* ============================================================
    COULEURS & TYPO
@@ -56,24 +58,40 @@ export default function GrammaireB2() {
     document.head.appendChild(link);
   }, []);
 
-  const [view, setView] = useState("home"); // "home" | "chapter"
-  const [currentChapterId, setCurrentChapterId] = useState(null);
+  const [route, setRoute] = useState(() => window.location.hash.slice(1) || "/");
+  const [journey, setJourney] = useState(readJourney);
 
-  const openChapter = (id) => {
-    setCurrentChapterId(id);
-    setView("chapter");
-    window.scrollTo({ top: 0, behavior: "instant" });
-  };
+  useEffect(() => {
+    const onRoute = () => {
+      setRoute(window.location.hash.slice(1) || "/");
+      window.scrollTo({ top: 0 });
+    };
+    window.addEventListener("hashchange", onRoute);
+    return () => window.removeEventListener("hashchange", onRoute);
+  }, []);
 
-  const goHome = () => {
-    setView("home");
-    setCurrentChapterId(null);
-    window.scrollTo({ top: 0, behavior: "instant" });
-  };
+  useEffect(() => {
+    try { localStorage.setItem(JOURNEY_STORAGE, JSON.stringify(journey)); } catch {}
+  }, [journey]);
+
+  const go = (path) => { window.location.hash = path; };
+  const openChapter = (id) => go(`/lecon/${id}`);
+  const goHome = () => go("/");
+  const [pathname, query] = route.split("?");
+  const [, section, id, rule] = pathname.split("/");
+  const chapter = section === "lecon" ? CHAPTERS.find((item) => item.id === id) : null;
+  const returnTo = new URLSearchParams(query).get("retour");
 
   return (
     <div
       style={{
+        "--bg": PAPER,
+        "--paper": PAPER_LIGHT,
+        "--ink": INK,
+        "--ink-soft": INK_SOFT,
+        "--accent": ACCENT,
+        "--rule": RULE_LINE,
+        "--success": SUCCESS,
         backgroundColor: PAPER,
         minHeight: "100vh",
         fontFamily: SERIF,
@@ -83,13 +101,31 @@ export default function GrammaireB2() {
         backgroundSize: "3px 3px",
       }}
     >
-      {view === "home" ? (
-        <HomeScreen onSelect={openChapter} />
-      ) : (
+      {validJourneyRoute(pathname) ? (
+        <main key={route} style={{ maxWidth: 760, margin: "auto", padding: "24px clamp(16px, 5vw, 36px)" }}>
+          <Journey stage={id} rule={rule} state={journey} update={setJourney} go={go} />
+          {id === "bilan" && (journey.triggers.some((entry) => entry.submittedAt) ||
+            journey.mission.some((entry) => entry.first != null)) && (
+            <div className="journey" style={{ marginTop: 24 }}>
+              <div className="journey-actions">
+                <button type="button" onClick={() => {
+                  setJourney(emptyJourney());
+                  go("/parcours/reperer");
+                }}>Recommencer le parcours et ses révisions</button>
+              </div>
+            </div>
+          )}
+        </main>
+      ) : chapter ? (
         <ChapterRunner
-          chapter={CHAPTERS.find((c) => c.id === currentChapterId)}
+          key={route}
+          chapter={chapter}
           onGoHome={goHome}
+          journey={journey}
+          returnTo={returnTo && validJourneyRoute(returnTo) ? returnTo : null}
         />
+      ) : (
+        <HomeScreen onSelect={openChapter} journey={journey} />
       )}
 
       <style>{`
@@ -108,7 +144,7 @@ export default function GrammaireB2() {
    HOME / SOMMAIRE
    ============================================================ */
 
-function HomeScreen({ onSelect }) {
+function HomeScreen({ onSelect, journey }) {
   // Regrouper les chapitres par section, en conservant l'ordre.
   const sections = [];
   for (const ch of CHAPTERS) {
@@ -178,6 +214,8 @@ function HomeScreen({ onSelect }) {
           Une leçon, huit exercices. Choisis un chapitre.
         </p>
       </header>
+
+      <JourneyEntry state={journey} />
 
       {sections.map((sec) => (
         <section key={sec.name} style={{ marginBottom: "44px" }}>
@@ -314,7 +352,7 @@ function ChapterRow({ ch, onSelect }) {
    RUNNER DE CHAPITRE (leçon + exercices + écran final)
    ============================================================ */
 
-function ChapterRunner({ chapter, onGoHome }) {
+function ChapterRunner({ chapter, onGoHome, journey, returnTo }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [phase, setPhase] = useState("lesson");
   const [input, setInput] = useState("");
@@ -570,14 +608,16 @@ function ChapterRunner({ chapter, onGoHome }) {
       )}
 
       {phase === "lesson" ? (
-        <Lesson lesson={chapter.lesson} onStart={handleStartExercises} />
+        <>
+          {returnTo && <a className="journey-lesson-return" href={`#${returnTo}`}>← Reprendre le parcours</a>}
+          <JourneyEntry chapterId={chapter.id} state={journey} />
+          <Lesson lesson={chapter.lesson} onStart={handleStartExercises} />
+        </>
       ) : phase === "done" ? (
-        <DoneScreen
-          score={score}
-          total={total}
-          onRestart={handleRestart}
-          onGoHome={onGoHome}
-        />
+        <>
+          <DoneScreen score={score} total={total} onRestart={handleRestart} onGoHome={onGoHome} />
+          <JourneyEntry chapterId={chapter.id} state={journey} recap />
+        </>
       ) : (
         <Exercise
           item={item}

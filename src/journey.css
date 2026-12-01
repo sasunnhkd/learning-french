@@ -1,0 +1,236 @@
+.journey,
+.journey-entry {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.journey {
+  display: grid;
+  gap: 22px;
+}
+
+.journey-entry,
+.journey-card {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: clamp(16px, 3vw, 26px);
+}
+
+.journey-entry {
+  margin: 24px 0;
+}
+
+.journey h1,
+.journey h2,
+.journey h3,
+.journey-entry h2 {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.journey h1 {
+  font-size: clamp(38px, 7vw, 66px);
+}
+
+.journey h2,
+.journey-entry h2 {
+  font-size: 32px;
+}
+
+.journey h3 {
+  font-size: 25px;
+}
+
+.journey p,
+.journey-entry p {
+  margin: 8px 0 0;
+}
+
+.journey .journey-kicker,
+.journey-entry .journey-kicker {
+  color: var(--accent);
+  font: 600 12px "Geist", sans-serif;
+  letter-spacing: .1em;
+  margin: 0 0 8px;
+  text-transform: uppercase;
+}
+
+.journey-heading,
+.journey-feedback,
+.journey-entry {
+  line-height: 1.5;
+}
+
+.journey-nav,
+.journey-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.journey-entry .journey-actions {
+  margin-top: 16px;
+}
+
+.journey a,
+.journey-entry a,
+.journey-lesson-return {
+  color: var(--accent);
+  text-underline-offset: .2em;
+}
+
+.journey-nav {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 10px;
+}
+
+.journey-nav a,
+.journey-actions a,
+.journey-lesson-return {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.journey-nav a[aria-current] {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration-thickness: 2px;
+}
+
+.journey button,
+.journey .journey-primary,
+.journey-entry .journey-primary {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  color: var(--ink);
+  background: var(--paper);
+  font: inherit;
+  cursor: pointer;
+}
+
+.journey .journey-primary,
+.journey-entry .journey-primary {
+  color: var(--bg);
+  background: var(--ink);
+  text-decoration: none;
+}
+
+.journey button:disabled {
+  cursor: default;
+  opacity: .65;
+}
+
+.journey-sentence {
+  font: clamp(21px, 4vw, 29px)/1.55 "Newsreader", Georgia, serif;
+}
+
+.journey button.journey-token {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px dotted var(--ink-soft);
+  font: inherit;
+  padding: 0 5px;
+}
+
+.journey button.journey-token[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--bg);
+  border-color: var(--accent);
+}
+
+.journey-gap {
+  color: var(--accent);
+  display: inline-block;
+  min-width: 2ch;
+  border-bottom: 1px solid;
+  text-align: center;
+}
+
+.journey-options {
+  display: grid;
+  gap: 8px;
+  border: 0;
+  min-width: 0;
+  margin: 14px 0 0;
+  padding: 0;
+}
+
+.journey-options legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+.journey-options label {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  min-height: 44px;
+  padding: 10px 12px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.journey-options label:has(input:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.journey-options input {
+  flex-shrink: 0;
+  accent-color: var(--accent);
+}
+
+.journey-feedback {
+  border-inline-start: 4px solid var(--accent);
+  padding: 14px 18px;
+  background: var(--paper);
+}
+
+.journey-feedback[data-correct="true"] {
+  border-color: var(--success);
+}
+
+.journey-recap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 14px;
+}
+
+.journey-card article,
+.journey-review-row {
+  border-top: 1px solid var(--rule);
+  margin-top: 14px;
+  padding-top: 12px;
+}
+
+.journey-review-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 20px;
+}
+
+.journey-review-row a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.journey :focus-visible,
+.journey-entry :focus-visible,
+.journey-lesson-return:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
